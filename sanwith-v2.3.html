@@ -1,0 +1,283 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>산과함께 V2.3</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css"><script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script><script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script><style>*{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#183b2b}header{background:#174b36;color:white;padding:12px;font-size:20px;font-weight:bold}main{display:flex;height:calc(100dvh - 52px)}aside{width:310px;padding:12px;overflow:auto;background:white}#map{flex:1;min-height:300px}button,input{font:inherit;padding:8px;border:1px solid #b8c9bd;border-radius:6px;margin:3px 0}button{background:#e5f1e8;cursor:pointer}input:not([type=checkbox]){width:100%}small{display:block;line-height:1.5}#result,#status{padding:8px;background:#edf4ee;overflow-wrap:anywhere}#matches button{display:block;width:100%;text-align:left}@media(max-width:650px){main{flex-direction:column-reverse}aside{width:100%;max-height:48vh}#map{min-height:0}}</style><style id="mobile-v18">@media(max-width:650px){body{overflow:hidden}header{height:44px;padding:9px;font-size:17px}main{display:block;height:calc(100dvh - 44px)}#map{height:100%;width:100%;min-height:0}aside{position:fixed;z-index:1200;top:44px;bottom:0;right:0;width:min(88vw,350px);max-height:none;overflow:auto;transform:translateX(105%);transition:transform .2s;background:white;box-shadow:0 0 15px #0004;padding-bottom:85px}body.panel-open aside{transform:translateX(0)}#v18-shade{display:none;position:fixed;inset:44px 0 0;background:#0006;z-index:1190}body.panel-open #v18-shade{display:block}#v18-top{display:flex;position:fixed;top:53px;left:8px;right:58px;z-index:1100;background:white;border-radius:8px;box-shadow:0 2px 8px #0004;padding:3px;gap:4px}#v18-top input{min-width:0;width:100%;flex:1;margin:0;border:0;font-size:14px}#v18-top button{margin:0;padding:6px}#v18-menu{position:fixed;top:53px;right:8px;z-index:1250;width:43px;height:43px;background:white;border:0;box-shadow:0 2px 8px #0004;font-size:22px}#v18-bottom{display:flex;position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:7px;right:7px;z-index:1100;padding:6px;gap:4px;border-radius:10px;background:#174b36}#v18-bottom button{min-width:0;flex:1;font-size:12px;padding:9px 2px;margin:0;background:#35684d;color:white;border:0}#v18-bottom button.on{background:#ffe65b;color:#183b2b}#v18-results{position:fixed;top:101px;left:8px;right:58px;max-height:38vh;overflow:auto;z-index:1110;background:white;box-shadow:0 3px 9px #0003}#v18-results:empty{display:none}#v18-results button{display:block;width:100%;text-align:left}.ol-zoom{top:115px!important}}@media(min-width:651px){#v18-top,#v18-menu,#v18-bottom,#v18-shade,#v18-results{display:none}}</style><style id="v19-css">
+@media(max-width:650px){#v18-bottom button.v19-following{background:#ffe65b;color:#183b2b;font-weight:700}}
+.v19-location{pointer-events:none}
+</style><style>#wp-dialog{display:none;position:fixed;inset:0;background:#0008;z-index:3000;align-items:center;justify-content:center;padding:12px}#wp-dialog.open{display:flex}#wp-box{background:white;border-radius:12px;padding:16px;width:min(440px,100%);max-height:90dvh;overflow:auto}#wp-box input,#wp-box textarea{width:100%;padding:9px;margin:6px 0}#wp-items{max-height:30dvh;overflow:auto}.wp-item{padding:7px;border-bottom:1px solid #ddd}#wp-save{background:#226a46;color:white;font-weight:bold;padding:12px}#v18-bottom{overflow-x:auto}#v18-bottom button{flex-shrink:0}@media(min-width:651px){#wp-open{position:fixed;right:20px;bottom:20px;z-index:1100;background:#226a46;color:white;padding:12px}}</style><style>#t22-state{background:#f1f7f2;padding:7px;border-radius:6px}#t22-start{background:#c5e9d1!important;color:#123e28!important;font-weight:700}#t22-stop:not(:disabled){background:#ffd7c8!important;color:#632316!important}#t22-list button{padding:4px}#t22-list div{border-bottom:1px solid #ddd;padding:5px}@media(min-width:651px){#t22-start,#t22-stop{display:block!important;position:fixed;z-index:1100;bottom:70px;right:20px}#t22-stop{bottom:20px;right:115px}}</style><style>#v23-list input[type=range]{width:90px!important;vertical-align:middle}#v23-msg{font-size:12px;background:#eef5ef;padding:7px;overflow-wrap:anywhere}#v23-list label{font-size:12px}#v23-list details{font-size:12px}</style></head><body><header>🌲 산과함께 V2.3 · 개발 테스트</header><main><aside><b>지도 설정</b><input id="key" type="password" placeholder="브이월드 API 인증키" autocomplete="off"><label><input id="remember" type="checkbox"> 이 기기에 인증키 저장</label><div><button id="save">저장·적용</button> <button id="forget">키 삭제</button></div><button id="base">일반지도</button> <button id="sat">위성지도</button><div><label><input id="cad" type="checkbox"> 연속지적도 표시</label></div><label>지적도 투명도 <span id="pct">30%</span><input id="opacity" type="range" min="0" max="100" value="30"></label><div id="status" role="status">기본지도</div><hr><b>등고선 (옥천군)</b><div><label><input type="checkbox" id="ctOn"> 등고선 표시</label></div><label>등고선 투명도 <span id="ctPct">25%</span><input type="range" id="ctAlpha" min="0" max="100" value="25"></label><div style="background:#284535;color:white;padding:6px;border-radius:6px;text-align:center;font-size:13px"><i style="display:inline-block;width:26px;border-top:1px solid #ffe600;vertical-align:middle"></i> 주곡선　<i style="display:inline-block;width:26px;border-top:3px solid #ffe600;vertical-align:middle"></i> 계곡선</div><small id="ctMsg" role="status">확대하면 주곡선까지 표시됩니다.</small><details id="ctPick"><summary>등고선 파일 직접 선택</summary><input type="file" id="ctFile" accept=".bin"></details><hr><b>임상도 (옥천군 1:5,000)</b><button id="forestReload">임상도 자동 연결 재시도</button><div><label for="forestFile">기기에 저장한 임상도 파일 선택</label><input id="forestFile" type="file" ></div><label><input id="forestOn" type="checkbox" disabled> 임상도 표시</label><div><label><input id="forestLabels" type="checkbox" checked> 수종명 표시 (확대 시)</label></div><label>임상도 투명도 <span id="forestPct">45%</span><input id="forestOpacity" type="range" min="0" max="100" value="45"></label><div id="forestStatus">임상도 자동 연결 대기…</div><div id="forestInfo"></div><details><summary>수종별 범례</summary><div id="forestLegend"></div></details><hr><b>지번 검색</b><input id="query" placeholder="예: 충북 옥천군 옥천읍 문정리 1"><button id="search">검색</button><div id="matches"></div><hr><b>좌표로 위치 찾기 · GRS80</b>
+<small>캐드 좌표 X(북쪽), Y(동쪽)를 입력하세요. 서부·중부·동부 원점을 선택할 수 있습니다.</small>
+<label for="v20-crs">좌표계</label>
+<select id="v20-crs" style="width:100%;padding:9px;margin:5px 0">
+<option value="EPSG:5185">GRS80 서부원점 (5185)</option>
+<option value="EPSG:5186" selected>GRS80 중부원점 (5186)</option>
+<option value="EPSG:5187">GRS80 동부원점 (5187)</option>
+<option value="EPSG:4326">위경도 WGS84 (4326)</option>
+</select>
+<label for="v20-x">X · 북쪽 좌표 (위경도 선택 시 위도)</label>
+<input id="v20-x" type="text" inputmode="decimal" placeholder="예: 300000">
+<label for="v20-y">Y · 동쪽 좌표 (위경도 선택 시 경도)</label>
+<input id="v20-y" type="text" inputmode="decimal" placeholder="예: 200000">
+<button id="v20-go" type="button">📍 좌표 위치로 이동</button>
+<button id="v20-here" type="button">지도 중심 좌표 가져오기</button>
+<small id="v20-msg" role="status">좌표계를 선택하고 위치를 찾으세요.</small>
+<hr><b>웨이포인트 파일 관리</b><p><select id="wp-crs"><option value="EPSG:5186">GRS80 중부원점</option><option value="EPSG:5185">GRS80 서부원점</option><option value="EPSG:5187">GRS80 동부원점</option><option value="EPSG:4326">WGS84 위경도</option></select></p><button id="wp-csv">CSV 내보내기</button><button id="wp-dxf">DXF 내보내기</button><button id="wp-gpx">GPX 내보내기</button><p>GPX 가져오기 <input type="file" id="wp-import" accept=".gpx"></p><hr><b>GPS 로그·트랙 관리</b><div id="t22-state">트랙 대기 · GPS 로그 꺼짐</div><small id="t22-last">마지막 GPS 수신: 없음</small><label>알림음 간격 <select id="t22-interval"><option value="5000">5초</option><option value="3000">3초</option></select></label><label><input type="checkbox" id="t22-sound" checked> 트랙 기록 중 알림음</label><div><button id="t22-clearlog">로그 지우기</button><button id="t22-logdxf">로그 DXF</button><button id="t22-logcsv">로그 CSV</button></div><b>저장 트랙</b><div id="t22-list"></div><button id="t22-trackdxf">트랙 DXF</button><button id="t22-trackgpx">트랙 GPX</button><button id="t22-trackcsv">트랙 CSV</button><small>로그는 GPS 위치 추적을 켜면 표시됩니다. 트랙은 시작 버튼을 눌러야 기록됩니다. 화면 잠금/절전 중에는 기록과 알림음이 중단될 수 있습니다.</small><hr><b>도면 관리 V2.3</b><p><b>개인 DXF 불러오기</b><input type="file" id="v23-file" accept=".dxf,.geojson,.json"></p><label>도면 좌표계 <select id="v23-crs"><option value="EPSG:5186">GRS80 중부 (5186)</option><option value="EPSG:5185">GRS80 서부 (5185)</option><option value="EPSG:5187">GRS80 동부 (5187)</option><option value="EPSG:4326">경위도 (4326)</option></select></label><label>도면 좌표 순서 <select id="v23-order"><option value="en">DXF X=동쪽(E), Y=북쪽(N)</option><option value="ne">DXF X=북쪽(N), Y=동쪽(E)</option></select></label><small>도면의 좌표계와 X/Y 순서를 확인하세요. 잘못 선택하면 위치가 크게 벗어납니다.</small><div id="v23-msg">도면을 선택하세요.</div><p><b>개인 도면 목록</b></p><div id="v23-list"></div><hr><b>공통 도면 (읽기 전용)</b><small>GitHub에 등록한 GeoJSON 파일의 HTTPS 주소를 입력하세요. 서버의 원본은 이 화면에서 삭제할 수 없습니다.</small><input id="v23-url" placeholder="https://.../drawing.geojson"><button id="v23-loadurl">공통 도면 불러오기</button><small>공통 도면은 GeoJSON 형식만 지원합니다. 공개 주소의 자료는 누구나 접근할 수 있으니 공개 허용된 자료만 등록하세요.</small><hr><b>현장 측정</b><div><button id="gps">현재 위치</button> <button id="line">거리</button> <button id="area">면적</button> <button id="clear">초기화</button></div><small>지도에서 점을 찍고 두 번 클릭하여 측정을 완료하세요.</small><p id="result">측정 대기</p><p id="coord">좌표 대기</p><small>인증키는 선택 시 이 브라우저에만 저장됩니다. 공용 기기에서는 저장하지 마세요.</small></aside><div id="map"></div></main><div id="v18-shade"></div><div id="v18-top"><input id="v18-q" placeholder="주소·지번 검색"><button id="v18-go">검색</button></div><button id="v18-menu" aria-label="설정 열기">⚙</button><div id="v18-results"></div><nav id="v18-bottom"><button id="v18-map">위성</button><button id="v18-cad">지적도</button><button id="v18-forest">임상도</button><button id="v18-contour">등고선</button><button id="v18-gps">위치 추적</button><button id="wp-open">📍 저장점</button><button id="t22-start">▶ 트랙</button><button id="t22-stop" disabled>■ 종료</button></nav><script>
+'use strict';const $=id=>document.getElementById(id);const store={get(k){try{return localStorage.getItem('sanwith.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('sanwith.'+k,v);return true}catch{return false}},del(k){try{localStorage.removeItem('sanwith.'+k)}catch{}}};if(!window.ol){$('status').textContent='지도 라이브러리 연결 실패';}else{
+const osm=new ol.source.OSM(),base=new ol.layer.Tile({source:osm}),cad=new ol.layer.Image({visible:false,opacity:.7}),src=new ol.source.Vector(),vec=new ol.layer.Vector({source:src});let saved;try{saved=JSON.parse(store.get('view'))}catch{}const view=new ol.View({center:saved?.center||ol.proj.fromLonLat([127.57,36.30]),zoom:saved?.zoom??12});const map=new ol.Map({target:'map',layers:[base,cad,vec],view});window.sw={map,view,src};const forestSrc=new ol.source.Vector(),forestLayer=new ol.layer.Vector({source:forestSrc,visible:false,opacity:.55});map.getLayers().insertAt(1,forestLayer);{
+const on=$('ctOn'),msg=$('ctMsg'),file=$('ctFile');
+let data,index,split,version=0;
+const source=new ol.source.ImageCanvas({ratio:1.1,projection:'EPSG:3857',canvasFunction:(extent,res,ratio,size)=>{
+ const canvas=document.createElement('canvas');canvas.width=size[0];canvas.height=size[1];
+ if(!data||res>40)return canvas;
+ const ctx=canvas.getContext('2d'),[left,bottom,right,top]=extent.map(x=>x*10),scale=ratio/res/10;
+ ctx.strokeStyle='#ffe600';ctx.lineJoin=ctx.lineCap='round';
+ for(const major of [false,true]){
+ if(!major&&res>5)continue;
+ ctx.lineWidth=ratio*(major?(res>10?1.15:1.9):.85);
+ ctx.beginPath();let paths=0;
+ for(let j=major?0:split;j<(major?split:index.length);j++){
+ let i=index[j],x=data.getInt32(i,true),y=data.getInt32(i+4,true);
+ if(x>right||y>top||x+data.getUint16(i+8,true)<left||y+data.getUint16(i+10,true)<bottom)continue;
+ const end=i+16+4*data.getUint16(i+12,true);
+ i+=16;ctx.moveTo((x+data.getUint16(i,true)-left)*scale,(top-y-data.getUint16(i+2,true))*scale);
+ for(i+=4;i<end;i+=4)ctx.lineTo((x+data.getUint16(i,true)-left)*scale,(top-y-data.getUint16(i+2,true))*scale);
+ if(++paths%200===0){ctx.stroke();ctx.beginPath()}
+ }ctx.stroke()
+ }return canvas
+}});
+const contours=new ol.layer.Image({source,visible:false,opacity:.75});map.getLayers().insertAt(2,contours);
+function info(){if(data)msg.textContent=!on.checked?'등고선 표시 꺼짐':view.getResolution()>40?'지도를 확대하세요':view.getResolution()>5?'계곡선 표시 중 · 확대하면 주곡선 표시':'주곡선 및 계곡선 표시 중'}
+view.on('change:resolution',info);
+async function load(f){
+ const n=++version;msg.textContent='등고선 읽는 중…';
+ try{
+ const buf=f?await f.arrayBuffer():await (await fetch('./okcheon-contours.bin')).arrayBuffer();
+ if(n!==version)return;
+ const d=new DataView(buf),idx=[];let cut=0;
+ if(buf.byteLength!==18114808||d.getUint32(0)!==0x53574331)throw Error();
+ for(let i=4;i<buf.byteLength;){
+ let len=d.getUint16(i+12,true),m=d.getUint16(i+14,true);
+ if(len<2||len>97||m>1||i+16+len*4>buf.byteLength||m&&idx.length!==cut)throw Error();
+ idx.push(i);cut+=m;i+=16+len*4}
+ data=d;index=idx;split=cut;source.changed();contours.setVisible(on.checked);info()
+ }catch(e){if(n===version){msg.textContent=f?'파일 오류 · V1.7 등고선 파일을 확인하세요':'okcheon-contours.bin을 선택하세요';$('ctPick').open=true}}
+}
+on.onchange=()=>{contours.setVisible(on.checked&&!!data);info();if(on.checked&&!data)load(file.files[0])};
+file.onchange=()=>{if(file.files[0]){on.checked=true;load(file.files[0])}};
+$('ctAlpha').oninput=e=>{contours.setOpacity(1-e.target.value/100);$('ctPct').textContent=e.target.value+'%'};
+}
+
+let draw,mode=store.get('mode')==='Satellite'?'Satellite':'Base';const key=()=>$('key').value.trim();const status=t=>$('status').textContent=t;const domain=location.origin;function watch(s,label){s.on('tileloaderror',()=>status(label+' 일부 타일 연결 실패: 인증키·등록 주소·네트워크 확인'));return s}function layer(type){mode=type;store.set('mode',type);if(!key()){base.setSource(osm);status('인증키 없이 기본지도 표시');return}base.setSource(watch(new ol.source.XYZ({url:'https://api.vworld.kr/req/wmts/1.0.0/'+encodeURIComponent(key())+'/'+type+'/{z}/{y}/{x}.'+(type==='Satellite'?'jpeg':'png'),maxZoom:19,attributions:'VWorld'}),'배경지도'));status(type==='Satellite'?'위성지도 요청':'일반지도 요청')}
+function cadastral(){if(!$('cad').checked){cad.setVisible(false);return}if(!key()){$('cad').checked=false;cad.setVisible(false);status('지적도는 인증키가 필요합니다.');return}cad.setSource(new ol.source.ImageWMS({ratio:1,url:'https://map.vworld.kr/js/wms.do',hidpi:false,params:{LAYERS:'lp_pa_cbnd_bonbun,lp_pa_cbnd_bubun',STYLES:'lp_pa_cbnd_bonbun,lp_pa_cbnd_bubun',FORMAT:'image/png',TRANSPARENT:true,VERSION:'1.3.0',APIKEY:key(),DOMAIN:domain,EXCEPTIONS:'XML'},attributions:'VWorld'}));cad.getSource().on('imageloaderror',()=>status('지적도 이미지 연결 실패'));cad.setVisible(true);cad.getSource().once('imageloadend',()=>status('지적도 이미지 수신 완료'));status('연속지적도 요청: 필지 확인을 위해 확대하세요')}
+
+const forestNames={"10": "기타침엽수", "11": "소나무", "12": "잣나무", "13": "낙엽송", "14": "리기다소나무", "16": "잔나무", "17": "편백나무", "18": "삼나무", "30": "기타활엽수", "31": "상수리나무", "32": "신갈나무", "33": "굴참나무", "34": "기타 참나무류", "35": "오리나무", "36": "고로쇠나무", "37": "자작나무", "39": "밤나무", "40": "물푸레나무", "43": "호두나무", "44": "백합나무", "45": "포플러", "46": "벚나무", "47": "느티나무", "49": "아까시나무", "77": "침활혼효림", "78": "죽림", "81": "미립목지", "82": "제지"},forestColors={"10": "#c9a441", "11": "#e6b34c", "12": "#d87528", "13": "#c23c36", "14": "#9b6d36", "16": "#b784c4", "17": "#654cb0", "18": "#d75d9d", "30": "#70b86a", "31": "#25834b", "32": "#3cae92", "33": "#86a842", "34": "#b5d45b", "35": "#487d92", "36": "#99b6e1", "37": "#a3d6bd", "39": "#bc8a65", "40": "#60845a", "43": "#a6a3d9", "44": "#e7b4a5", "45": "#4fa7b5", "46": "#e98ba8", "47": "#8bba78", "49": "#d2b3e0", "77": "#7b8b45", "78": "#56a8a0", "81": "#d6c7ae", "82": "#a0a0a0"},forestStyles={};
+forestLayer.setStyle((f,res)=>{const c=f.get('KOFTR_GROU'),show=$('forestLabels').checked&&res<=5, k=c+'_'+show;return forestStyles[k]||(forestStyles[k]=new ol.style.Style({fill:new ol.style.Fill({color:forestColors[c]||'#999999'}),stroke:new ol.style.Stroke({color:'#4a5548',width:.45}),text:show?new ol.style.Text({text:forestNames[c]||String(c||''),font:'bold 12px sans-serif',fill:new ol.style.Fill({color:'#111'}),stroke:new ol.style.Stroke({color:'#fff',width:3}),overflow:false}):undefined}))});forestLayer.setDeclutter(true);$('forestLabels').onchange=()=>forestLayer.changed();
+for(const [c,n] of Object.entries(forestNames)){const row=document.createElement('div'),sw=document.createElement('span');sw.style.cssText='display:inline-block;width:15px;height:12px;margin-right:6px;background:'+forestColors[c];row.append(sw,document.createTextNode(n));$('forestLegend').append(row)}
+$('forestOn').onchange=()=>forestLayer.setVisible($('forestOn').checked);$('forestOpacity').oninput=()=>{const n=Number($('forestOpacity').value);forestLayer.setOpacity(1-n/100);$('forestPct').textContent=n+'%'};
+async function loadForest(file){$('forestStatus').textContent='임상도 읽는 중…';try{let data;if(file){data=await (file.text?file.text():new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsText(file)}))}else{const r=await fetch('./okcheon-forest.geojson');if(!r.ok)throw Error('HTTP '+r.status);data=await r.text()}const features=new ol.format.GeoJSON().readFeatures(data,{dataProjection:'EPSG:4326',featureProjection:'EPSG:3857'});if(!features.length)throw Error('빈 파일');forestSrc.clear();forestSrc.addFeatures(features);$('forestOn').disabled=false;$('forestOn').checked=true;forestLayer.setVisible(true);$('forestStatus').textContent=features.length.toLocaleString()+'개 임분 표시 준비 완료';if(file)view.fit(forestSrc.getExtent(),{padding:[20,20,20,20],maxZoom:15})}catch(e){$('forestStatus').textContent='자동 연결 또는 읽기 실패: '+e.message+' / 파일 선택 가능'}}$('forestFile').onchange=()=>{const f=$('forestFile').files[0];if(f)loadForest(f)};$('forestReload').onclick=()=>loadForest();loadForest();
+map.on('singleclick',e=>{if(draw||!forestLayer.getVisible())return;const f=map.forEachFeatureAtPixel(e.pixel,x=>x,{layerFilter:l=>l===forestLayer});if(!f){$('forestInfo').textContent='임상도 영역 밖';return}const c=f.get('KOFTR_GROU'),a=f.get('AGCLS_CD'),d=f.get('DMCLS_CD'),n=f.get('DNST_CD');$('forestInfo').textContent=(forestNames[c]||c||'미분류')+' / '+(a?a+'영급':'영급 없음')+' / '+({'0':'치수','1':'소경목','2':'중경목','3':'대경목'}[d]||'경급 없음')+' / 밀도 '+({'A':'소','B':'중','C':'밀'}[n]||'없음')+' / '+(f.get('MAP_LABEL')||'')});
+
+$('key').value=store.get('key')||'';$('remember').checked=!!$('key').value;$('save').onclick=()=>{if($('remember').checked&&key()){if(!store.set('key',key())){status('저장 실패: 브라우저 설정 확인');return}}else store.del('key');layer(mode);cadastral()};$('remember').onchange=()=>{if(!$('remember').checked)store.del('key')};$('forget').onclick=()=>{store.del('key');$('key').value='';$('remember').checked=false;$('cad').checked=false;cad.setVisible(false);layer(mode)};$('base').onclick=()=>layer('Base');$('sat').onclick=()=>layer('Satellite');$('cad').onchange=cadastral;$('opacity').oninput=()=>{let n=Number($('opacity').value);cad.setOpacity(1-n/100);$('pct').textContent=n+'%'};if(key())layer(mode);map.on('moveend',()=>store.set('view',JSON.stringify({center:view.getCenter(),zoom:view.getZoom()})));
+let seq=0;function search(){const q=$('query').value.trim();$('matches').replaceChildren();if(!key()||!q){status('인증키와 검색할 지번을 입력하세요.');return}const name='sanwithSearch'+Date.now()+'_'+(++seq),script=document.createElement('script');let timer;function cleanup(){clearTimeout(timer);script.remove();delete window[name]}window[name]=data=>{cleanup();const r=data?.response;if(r?.status!=='OK'){status('검색 결과 없음 또는 오류: '+(r?.error?.text||r?.status||'응답 확인'));return}const items=r.result?.items||[];status(items.length+'건 검색');for(const item of items){const b=document.createElement('button');b.textContent=item.address?.parcel||item.title||'검색 결과';b.onclick=()=>{const x=Number(item.point?.x),y=Number(item.point?.y);if(!Number.isFinite(x)||!Number.isFinite(y)){status('좌표 없음');return}const c=ol.proj.fromLonLat([x,y]);window.sanwithStopGpsFollow?.();view.animate({center:c,zoom:18});src.addFeature(new ol.Feature(new ol.geom.Point(c)))};$('matches').append(b)}};script.onerror=()=>{cleanup();status('검색 연결 실패')};timer=setTimeout(()=>{cleanup();status('검색 응답 시간 초과')},15000);script.src='https://api.vworld.kr/req/search?'+new URLSearchParams({service:'search',request:'search',version:'2.0',crs:'EPSG:4326',size:'10',page:'1',query:q,type:'address',category:'parcel',format:'json',errorformat:'json',key:key(),domain,callback:name});document.head.append(script);status('검색 중…')}$('search').onclick=search;$('query').onkeydown=e=>{if(e.key==='Enter')search()};
+function stop(){if(draw)map.removeInteraction(draw);draw=null}function measure(type){stop();draw=new ol.interaction.Draw({source:src,type});map.addInteraction(draw);draw.on('drawend',e=>{const g=e.feature.getGeometry(),n=type==='Polygon'?ol.sphere.getArea(g):ol.sphere.getLength(g);$('result').textContent=type==='Polygon'?n.toFixed(2)+' ㎡ / '+(n/10000).toFixed(4)+' ha':n.toFixed(2)+' m';setTimeout(stop,0)})}$('line').onclick=()=>measure('LineString');$('area').onclick=()=>measure('Polygon');$('clear').onclick=()=>{stop();src.clear();$('result').textContent='측정 대기'};map.on('pointermove',e=>{const p=ol.proj.toLonLat(e.coordinate);$('coord').textContent='경도 '+p[0].toFixed(6)+' / 위도 '+p[1].toFixed(6)});$('gps').onclick=()=>{if(!navigator.geolocation){$('result').textContent='GPS 미지원';return}navigator.geolocation.getCurrentPosition(p=>{const c=ol.proj.fromLonLat([p.coords.longitude,p.coords.latitude]);view.animate({center:c,zoom:17});src.addFeature(new ol.Feature(new ol.geom.Point(c)));$('result').textContent='위치 정확도 약 '+p.coords.accuracy.toFixed(1)+' m'},e=>$('result').textContent='위치 확인 실패: '+e.message,{enableHighAccuracy:true,timeout:20000})};}
+</script><script id="v18-script">(()=>{const $=id=>document.getElementById(id);const panel=v=>{document.body.classList.toggle('panel-open',v);$('v18-menu').textContent=v?'✕':'⚙'};$('v18-menu').onclick=()=>panel(!document.body.classList.contains('panel-open'));$('v18-shade').onclick=()=>panel(false);const sync=(a,b)=>$(a).classList.toggle('on',$(b).checked);for(const [a,b] of [['v18-cad','cad'],['v18-forest','forestOn'],['v18-contour','ctOn']]){$(a).onclick=()=>{if($(b).disabled){panel(true);$('forestFile').scrollIntoView();return}$(b).click();sync(a,b)};$(b).addEventListener('change',()=>sync(a,b));sync(a,b)};$('v18-map').onclick=()=>{const isSat=$('v18-map').classList.contains('on');$(isSat?'base':'sat').click();$('v18-map').classList.toggle('on',!isSat)};for(const id of ['base','sat'])$(id).addEventListener('click',()=>{$('v18-map').classList.toggle('on',id==='sat')});$('v18-gps').onclick=()=>{$('gps').click()};const results=$('v18-results');const mirror=()=>{results.replaceChildren(...Array.from($('matches').querySelectorAll('button')).map(b=>{const copy=b.cloneNode(true);copy.onclick=()=>{b.click();results.replaceChildren()};return copy}))};new MutationObserver(mirror).observe($('matches'),{childList:true});const search=()=>{$('query').value=$('v18-q').value;$('search').click()};$('v18-go').onclick=search;$('v18-q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});})();</script><script id="v19-gps">
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const button=$('v18-gps'), result=$('result');
+let watch=null,following=false,last=null,first=true;
+const locationSource=new ol.source.Vector();
+const locationLayer=new ol.layer.Vector({source:locationSource,zIndex:999,
+ style:feature=>new ol.style.Style({image:new ol.style.Circle({
+ radius:9,fill:new ol.style.Fill({color:'#1878ed'}),
+ stroke:new ol.style.Stroke({color:'#fff',width:3})
+ })})});
+map.addLayer(locationLayer);
+const accuracySource=new ol.source.Vector();
+const accuracyLayer=new ol.layer.Vector({source:accuracySource,zIndex:998,
+ style:new ol.style.Style({fill:new ol.style.Fill({color:'rgba(24,120,237,.10)'}),
+ stroke:new ol.style.Stroke({color:'rgba(24,120,237,.4)',width:1})})});
+map.addLayer(accuracyLayer);
+function updateButton(){button.classList.toggle('v19-following',following);button.textContent=following?'추적 중':'위치 추적';button.setAttribute('aria-pressed',String(following))}
+function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;following=false;first=true;updateButton();result.textContent='GPS 추적 종료'}
+function success(p){
+ const c=ol.proj.fromLonLat([p.coords.longitude,p.coords.latitude]);last=c;
+ locationSource.clear();locationSource.addFeature(new ol.Feature(new ol.geom.Point(c)));
+ accuracySource.clear();
+ const accuracy=Math.max(0,p.coords.accuracy||0);
+ if(accuracy>0&&accuracy<10000){
+ 
+ // Use a metric circle in EPSG:3857 (Web Mercator projection scale corrected for latitude).
+ const radius=accuracy/Math.max(.1,Math.cos(p.coords.latitude*Math.PI/180));
+ const ring=new ol.geom.Circle(c,radius);
+ accuracySource.addFeature(new ol.Feature(ol.geom.Polygon.fromCircle(ring,48)));
+ }
+ if(following){view.animate({center:c,zoom:first?Math.max(view.getZoom()||0,17):view.getZoom(),duration:first?350:150});first=false}
+ result.textContent='GPS 정확도 약 '+accuracy.toFixed(1)+' m'+(following?' · 자동 추적 중':' · 추적 일시 중지');
+}
+function fail(e){result.textContent='GPS 오류: '+e.message;if(e.code===1)stop()}
+function start(){
+ if(!navigator.geolocation){result.textContent='이 기기는 GPS를 지원하지 않습니다';return}
+ if(!window.isSecureContext){result.textContent='GPS는 HTTPS 사이트에서 실행해야 합니다';return}
+ following=true;first=true;updateButton();
+ if(watch===null)watch=navigator.geolocation.watchPosition(success,fail,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+ else if(last)view.animate({center:last,duration:250});
+}
+button.onclick=()=>following?stop():start();
+map.on('pointerdrag',()=>{if(following){following=false;updateButton();result.textContent='지도 이동: GPS 추적 일시 중지 (버튼을 누르면 재개)'}});
+button.onclick=()=>{
+ if(watch!==null&&!following){following=true;first=true;updateButton();if(last)view.animate({center:last,zoom:Math.max(view.getZoom()||0,17),duration:250});return}
+ if(following)stop();else start();
+};
+window.sanwithStopGpsFollow=stop;
+window.addEventListener('pagehide',()=>{if(watch!==null)navigator.geolocation.clearWatch(watch)});
+updateButton();
+})();
+</script><script id="v20-coordinates">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const definitions={
+'EPSG:5185':'+proj=tmerc +lat_0=38 +lon_0=125 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs +type=crs',
+'EPSG:5186':'+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs +type=crs',
+'EPSG:5187':'+proj=tmerc +lat_0=38 +lon_0=129 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs +type=crs'
+};
+let marker=null;
+function parseNumber(value){return Number(value.trim().replaceAll(',',''))}
+function ready(){
+ if(typeof proj4!=='function'){$('v20-msg').textContent='좌표 변환 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.';return false}
+ for(const [id,def] of Object.entries(definitions))proj4.defs(id,def);
+ return true;
+}
+function convertToLonLat(crs,x,y){
+ // CAD X is northing, Y is easting. Proj4 requires [easting,northing].
+ return crs==='EPSG:4326'?[y,x]:proj4(crs,'EPSG:4326',[y,x]);
+}
+function convertFromLonLat(crs,lon,lat){
+ return crs==='EPSG:4326'?[lat,lon]:(()=>{const [e,n]=proj4('EPSG:4326',crs,[lon,lat]);return [n,e]})();
+}
+$('v20-go').onclick=()=>{
+ if(!ready())return;
+ const crs=$('v20-crs').value,x=parseNumber($('v20-x').value),y=parseNumber($('v20-y').value);
+ if(!$('v20-x').value.trim()||!$('v20-y').value.trim()||!Number.isFinite(x)||!Number.isFinite(y)){$('v20-msg').textContent='X와 Y 좌표를 숫자로 입력하세요.';return}
+ try{
+ const [lon,lat]=convertToLonLat(crs,x,y);
+ if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lon)>180||Math.abs(lat)>90)throw Error('유효하지 않은 좌표');
+ const c=ol.proj.fromLonLat([lon,lat]);
+ window.sanwithStopGpsFollow?.();
+ view.animate({center:c,zoom:17,duration:350});
+ if(marker)src.removeFeature(marker);
+ marker=new ol.Feature(new ol.geom.Point(c));
+ marker.setStyle(new ol.style.Style({image:new ol.style.Circle({radius:8,fill:new ol.style.Fill({color:'#ffb900'}),stroke:new ol.style.Stroke({color:'#143e2c',width:3})})}));
+ src.addFeature(marker);
+ $('v20-msg').textContent='이동 완료 · 경도 '+lon.toFixed(6)+' / 위도 '+lat.toFixed(6)+' · GPS 추적 OFF';
+ }catch(e){$('v20-msg').textContent='좌표 변환 실패: '+e.message}
+};
+$('v20-here').onclick=()=>{
+ if(!ready())return;
+ const crs=$('v20-crs').value;
+ const [lon,lat]=ol.proj.toLonLat(view.getCenter());
+ const [x,y]=convertFromLonLat(crs,lon,lat);
+ $('v20-x').value=x.toFixed(crs==='EPSG:4326'?7:3);
+ $('v20-y').value=y.toFixed(crs==='EPSG:4326'?7:3);
+ $('v20-msg').textContent='현재 지도 중심 좌표를 가져왔습니다.';
+};
+$('v20-crs').onchange=()=>{$('v20-msg').textContent='좌표계를 바꿨습니다. 입력 좌표가 선택한 원점 기준인지 확인하세요.'};
+})();
+</script><div id="wp-dialog"><div id="wp-box"><button id="wp-close" style="float:right">닫기 ✕</button><h3>📍 웨이포인트 저장</h3><p id="wp-pos">지도 중심 좌표</p><button id="wp-center">지도 중심</button><button id="wp-gps">GPS 현재 위치</button><label>이름<input id="wp-name" placeholder="예: NO.5+20 배수로"></label><label>메모<textarea id="wp-note" rows="2"></textarea></label><button id="wp-save">웨이포인트 저장</button><button id="wp-cancel" hidden>수정 취소</button><hr><strong>저장 목록 (<span id="wp-count">0</span>)</strong><div id="wp-items"></div><p id="wp-status" role="status"></p></div></div><script id="wp-v21">(()=>{
+const $=id=>document.getElementById(id),{map,view}=window.sw,key='sanwith.wp.v21';
+let points=[],chosen=null,edit=null;
+try{points=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(points))points=[]}catch{points=[]}
+const status=t=>$('wp-status').textContent=t;
+const safe=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const source=new ol.source.Vector(),layer=new ol.layer.Vector({source,zIndex:900,style:f=>new ol.style.Style({image:new ol.style.Circle({radius:6,fill:new ol.style.Fill({color:'#e33c20'}),stroke:new ol.style.Stroke({color:'#fff',width:2})}),text:new ol.style.Text({text:f.get('name'),offsetY:-15,fill:new ol.style.Fill({color:'#172d21'}),stroke:new ol.style.Stroke({color:'#fff',width:3})})})});map.addLayer(layer);
+function render(){source.clear();for(const p of points){const f=new ol.Feature(new ol.geom.Point(ol.proj.fromLonLat([p.lon,p.lat])));f.set('name',p.name);source.addFeature(f)}$('wp-count').textContent=points.length;$('wp-items').innerHTML=points.map(p=>`<div class="wp-item"><b>${safe(p.name)}</b><small>${safe(p.note)} · ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</small><button data-id="${p.id}" data-op="go">이동</button><button data-id="${p.id}" data-op="edit">수정</button><button data-id="${p.id}" data-op="del">삭제</button></div>`).join('')||'저장된 지점이 없습니다.'}
+function persist(){try{localStorage.setItem(key,JSON.stringify(points));render();return true}catch(e){status('저장 실패: '+e.message);return false}}
+function choose(c){chosen=c;$('wp-pos').textContent='위도 '+c[1].toFixed(7)+' / 경도 '+c[0].toFixed(7)}
+function center(){choose(ol.proj.toLonLat(view.getCenter()))}
+function reset(){edit=null;$('wp-name').value='';$('wp-note').value='';$('wp-cancel').hidden=true;center()}
+$('wp-open').onclick=()=>{$('wp-dialog').classList.add('open');if(!chosen)center()};
+$('wp-close').onclick=()=>$('wp-dialog').classList.remove('open');
+$('wp-center').onclick=center;
+$('wp-gps').onclick=()=>{if(!navigator.geolocation){status('GPS를 사용할 수 없습니다.');return}navigator.geolocation.getCurrentPosition(p=>{choose([p.coords.longitude,p.coords.latitude]);status('GPS 위치 선택, 정확도 약 '+Math.round(p.coords.accuracy)+'m')},e=>status('GPS 오류: '+e.message),{enableHighAccuracy:true,timeout:20000})};
+$('wp-save').onclick=()=>{const name=$('wp-name').value.trim();if(!name){status('이름을 입력하세요.');return}if(!chosen)center();const data={name,note:$('wp-note').value.trim(),lon:chosen[0],lat:chosen[1]};if(edit){Object.assign(points.find(p=>p.id===edit),data)}else points.push({...data,id:'p'+Date.now()+Math.random().toString(36).slice(2),time:new Date().toISOString()});if(persist()){reset();status('저장 완료')}};
+$('wp-cancel').onclick=reset;
+$('wp-items').onclick=e=>{const b=e.target.closest('button[data-op]');if(!b)return;const p=points.find(p=>p.id===b.dataset.id);if(!p)return;if(b.dataset.op==='go'){window.sanwithStopGpsFollow?.();view.animate({center:ol.proj.fromLonLat([p.lon,p.lat]),zoom:17});$('wp-close').click()}if(b.dataset.op==='edit'){edit=p.id;choose([p.lon,p.lat]);$('wp-name').value=p.name;$('wp-note').value=p.note;$('wp-cancel').hidden=false}if(b.dataset.op==='del'&&confirm('삭제할까요?')){points=points.filter(q=>q.id!==p.id);persist()}};
+let timer,start;map.getViewport().addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;start=[e.clientX,e.clientY];timer=setTimeout(()=>{choose(ol.proj.toLonLat(map.getCoordinateFromPixel(map.getEventPixel(e))));$('wp-dialog').classList.add('open')},650)});map.getViewport().addEventListener('pointermove',e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>12)clearTimeout(timer)});for(const ev of ['pointerup','pointercancel','pointerleave'])map.getViewport().addEventListener(ev,()=>{clearTimeout(timer);start=null});
+const defs={'EPSG:5185':125,'EPSG:5186':127,'EPSG:5187':129};
+function xy(p,crs){if(crs==='EPSG:4326')return[p.lon,p.lat];if(!window.proj4)throw Error('좌표 변환 모듈을 불러오지 못했습니다');proj4.defs(crs,`+proj=tmerc +lat_0=38 +lon_0=${defs[crs]} +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs`);return proj4('EPSG:4326',crs,[p.lon,p.lat])}
+function dl(t,n,m){const u=URL.createObjectURL(new Blob([t],{type:m})),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+function exportWith(fn){if(!points.length){alert('저장된 웨이포인트가 없습니다.');return}try{fn()}catch(e){alert(e.message)}}
+const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+$('wp-csv').onclick=()=>exportWith(()=>{const crs=$('wp-crs').value;const rows=[['번호','이름','메모','동쪽(E)','북쪽(N)','좌표계','날짜']];points.forEach((p,i)=>{const [x,y]=xy(p,crs);rows.push([i+1,p.name,p.note,x.toFixed(3),y.toFixed(3),crs,p.time])});dl('\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'sanwith-waypoints.csv','text/csv;charset=utf-8')});
+const xml=t=>String(t||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+$('wp-gpx').onclick=()=>exportWith(()=>dl('<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Sanwith" xmlns="http://www.topografix.com/GPX/1/1">'+points.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${xml(p.name)}</name><desc>${xml(p.note)}</desc></wpt>`).join('')+'</gpx>','sanwith-waypoints.gpx','application/gpx+xml'));
+$('wp-dxf').onclick=()=>exportWith(()=>{const crs=$('wp-crs').value,group=(k,v)=>k+'\n'+v+'\n';let d='0\nSECTION\n2\nENTITIES\n';for(const p of points){const [x,y]=xy(p,crs);d+=group(0,'POINT')+group(8,'WAYPOINT')+group(10,x)+group(20,y)+group(30,0);d+=group(0,'TEXT')+group(8,'WAYPOINT_NAME')+group(10,x+2)+group(20,y+2)+group(40,2.5)+group(1,p.name.replace(/[\r\n]/g,' '))}dl(d+'0\nENDSEC\n0\nEOF\n','sanwith-waypoints-'+crs.replace(':','-')+'.dxf','application/dxf')});
+$('wp-import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const doc=new DOMParser().parseFromString(await f.text(),'application/xml');if(doc.querySelector('parsererror'))throw Error('잘못된 GPX');let n=0;for(const w of doc.getElementsByTagNameNS('*','wpt')){const lat=Number(w.getAttribute('lat')),lon=Number(w.getAttribute('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)continue;const val=t=>w.getElementsByTagNameNS('*',t)[0]?.textContent||'';points.push({id:'p'+Date.now()+Math.random().toString(36).slice(2),lat,lon,name:val('name')||'가져온 지점',note:val('desc'),time:new Date().toISOString()});n++}persist();alert(n+'개 가져왔습니다.')}catch(err){alert('가져오기 실패: '+err.message)}e.target.value=''};
+render();
+})();</script><script id="v22-track">(()=>{
+'use strict';
+const $=id=>document.getElementById(id),{map,view}=window.sw;
+const K='sanwith.track.v22',LK='sanwith.log.v22',AK='sanwith.active.v22';
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+let tracks=load(K,[]),log=load(LK,[]),active=load(AK,null),gpsOn=false,watch=null,last=null,beepTimer=null,audio=null;
+if(!Array.isArray(tracks))tracks=[];if(!Array.isArray(log))log=[];
+const logSrc=new ol.source.Vector(),trackSrc=new ol.source.Vector();
+map.addLayer(new ol.layer.Vector({source:logSrc,zIndex:910,style:new ol.style.Style({stroke:new ol.style.Stroke({color:'#f5a623',width:3})})}));
+map.addLayer(new ol.layer.Vector({source:trackSrc,zIndex:911,style:new ol.style.Style({stroke:new ol.style.Stroke({color:'#d32635',width:4})})}));
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const clean=p=>[p.lon,p.lat],valid=p=>Number.isFinite(p.lon)&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
+function line(src,pts){src.clear();if(pts.length>1)src.addFeature(new ol.Feature(new ol.geom.LineString(pts.map(p=>ol.proj.fromLonLat(clean(p))))))}
+function draw(){line(logSrc,log);line(trackSrc,active?.pts||[])}
+const meters=(a,b)=>{const r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlon=(b.lon-a.lon)*r,q=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(q)))};
+function append(arr,p){const prev=arr.at(-1);if(prev&&p.time<=prev.time)return false;if(prev){const d=meters(prev,p);if(d<2)return false;if(p.accuracy>60||d>Math.max(100,(p.time-prev.time)/1000*25))return false}arr.push(p);return true}
+function info(){const on=!!active;$('t22-start').disabled=on;$('t22-stop').disabled=!on;$('t22-state').textContent=(on?'● 트랙 기록 중 ('+active.pts.length+'점)':'트랙 대기')+' · GPS 로그 '+(gpsOn?'켜짐':'꺼짐');$('t22-last').textContent='마지막 GPS 수신: '+(last?new Date(last.time).toLocaleTimeString('ko-KR')+' (오차 '+Math.round(last.accuracy)+'m)':'없음');$('t22-list').innerHTML=tracks.map((t,i)=>'<div><label><input type="radio" name="t22-selected" value="'+i+'" '+(i===tracks.length-1?'checked':'')+'>'+escapeHTML(t.name)+' ('+t.pts.length+'점)</label> <button data-delete="'+i+'">삭제</button></div>').join('')||'<small>저장된 트랙이 없습니다.</small>'}
+const escapeHTML=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function received(pos){const p={lon:pos.coords.longitude,lat:pos.coords.latitude,accuracy:pos.coords.accuracy||999,time:pos.timestamp||Date.now()};if(!valid(p))return;last=p;if(p.accuracy<=80){if(append(log,p)){if(log.length>2500)log.splice(0,log.length-2500);save(LK,log)}if(active&&append(active.pts,p))save(AK,active)}draw();info()}
+function gpsStart(){if(watch!==null)return;if(!navigator.geolocation){alert('GPS를 지원하지 않습니다');return}watch=navigator.geolocation.watchPosition(received,e=>{$('t22-last').textContent='GPS 오류: '+e.message},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function gpsStop(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null}
+function tone(){if(!$('t22-sound').checked||!active)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=850;g.gain.setValueAtTime(0.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.12,audio.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.13);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.14)}catch{}}
+function beeps(){clearInterval(beepTimer);beepTimer=null;if(active){tone();beepTimer=setInterval(tone,Number($('t22-interval').value))}}
+$('t22-interval').onchange=beeps;$('t22-sound').onchange=beeps;
+$('t22-start').onclick=()=>{if(active)return;active={name:'',started:new Date().toISOString(),pts:[]};save(AK,active);gpsStart();beeps();draw();info()};
+$('t22-stop').onclick=()=>{if(!active)return;clearInterval(beepTimer);beepTimer=null;const a=active;active=null;save(AK,null);if(a.pts.length){a.name=prompt('트랙 이름', '현장조사 '+new Date().toLocaleString('ko-KR'))||'현장조사';tracks.push(a);save(K,tracks)}draw();info()};
+$('v18-gps').addEventListener('click',()=>{setTimeout(()=>{gpsOn=$('v18-gps').classList.contains('v19-following');if(gpsOn)gpsStart();else if(!active)gpsStop();info()},0)});
+$('t22-clearlog').onclick=()=>{if(confirm('GPS 로그를 모두 지울까요?')){log=[];save(LK,log);draw();info()}};
+$('t22-list').onclick=e=>{const b=e.target.closest('[data-delete]');if(!b)return;const i=Number(b.dataset.delete);if(confirm('트랙을 삭제할까요?')){tracks.splice(i,1);save(K,tracks);info()}};
+const selected=()=>{const i=Number(document.querySelector('input[name="t22-selected"]:checked')?.value);return tracks[i]};
+const defs={'EPSG:5185':125,'EPSG:5186':127,'EPSG:5187':129};
+function xy(p,crs){if(crs==='EPSG:4326')return[p.lon,p.lat];if(typeof proj4!=='function')throw Error('좌표 변환 라이브러리가 없습니다');proj4.defs(crs,`+proj=tmerc +lat_0=38 +lon_0=${defs[crs]} +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs`);return proj4('EPSG:4326',crs,[p.lon,p.lat])}
+function dl(data,name,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function dxf(pts,layer){if(pts.length<2)throw Error('경로가 2점 이상 필요합니다');const crs=$('wp-crs').value,group=(k,v)=>k+'\n'+v+'\n';let s='0\nSECTION\n2\nENTITIES\n'+group(0,'LWPOLYLINE')+group(8,layer)+group(90,pts.length)+group(70,0);for(const p of pts){const [x,y]=xy(p,crs);s+=group(10,x)+group(20,y)}return s+'0\nENDSEC\n0\nEOF\n'}
+function csv(pts){const crs=$('wp-crs').value;return '\ufeff번호,동쪽(E),북쪽(N),좌표계,시간,정확도(m)\r\n'+pts.map((p,i)=>{const [x,y]=xy(p,crs);return [i+1,x.toFixed(3),y.toFixed(3),crs,new Date(p.time).toISOString(),p.accuracy].join(',')}).join('\r\n')}
+const xml=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function gpx(t){return '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Sanwith" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+xml(t.name)+'</name><trkseg>'+t.pts.map(p=>'<trkpt lat="'+p.lat+'" lon="'+p.lon+'"><time>'+new Date(p.time).toISOString()+'</time></trkpt>').join('')+'</trkseg></trk></gpx>'}
+function exp(fn){try{fn()}catch(e){alert(e.message)}}
+$('t22-logdxf').onclick=()=>exp(()=>dl(dxf(log,'GPS_LOG'),'gps-log.dxf','application/dxf'));
+$('t22-logcsv').onclick=()=>exp(()=>dl(csv(log),'gps-log.csv','text/csv;charset=utf-8'));
+$('t22-trackdxf').onclick=()=>exp(()=>{const t=selected();if(!t)throw Error('저장된 트랙이 없습니다');dl(dxf(t.pts,'GPS_TRACK'),'gps-track.dxf','application/dxf')});
+$('t22-trackcsv').onclick=()=>exp(()=>{const t=selected();if(!t)throw Error('저장된 트랙이 없습니다');dl(csv(t.pts),'gps-track.csv','text/csv;charset=utf-8')});
+$('t22-trackgpx').onclick=()=>exp(()=>{const t=selected();if(!t)throw Error('저장된 트랙이 없습니다');dl(gpx(t),'gps-track.gpx','application/gpx+xml')});
+if(active){gpsStart();beeps()}draw();info();
+})();</script><script id="v23-drawings">(()=>{
+'use strict';
+const $=id=>document.getElementById(id), map=window.sw?.map;
+if(!map||!window.ol){$('v23-msg').textContent='지도 라이브러리 연결 실패';return}
+const src=new ol.source.Vector(),layer=new ol.layer.Vector({source:src,zIndex:850});map.addLayer(layer);
+const entries=[];let serial=0;
+const styleCache={};
+layer.setStyle(f=>{const name=f.get('cadLayer')||'DRAWING',col=f.get('cadColor')||'#1474c5',kind=f.getGeometry().getType(),key=col+'|'+kind+'|'+(f.get('label')||'');if(!styleCache[key])styleCache[key]=new ol.style.Style({stroke:new ol.style.Stroke({color:col,width:2}),fill:new ol.style.Fill({color:'rgba(20,116,197,0.12)'}),image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:col}),stroke:new ol.style.Stroke({color:'#fff',width:1})}),text:f.get('label')?new ol.style.Text({text:String(f.get('label')).slice(0,90),font:'12px sans-serif',offsetY:-11,fill:new ol.style.Fill({color:'#172e20'}),stroke:new ol.style.Stroke({color:'#fff',width:3})}):undefined});return styleCache[key]});
+const msg=t=>$('v23-msg').textContent=t;
+const projDefs={'EPSG:5185':125,'EPSG:5186':127,'EPSG:5187':129};
+function toMap(x,y,crs,order){if(order==='ne')[x,y]=[y,x];if(crs!=='EPSG:4326'){if(!window.proj4)throw Error('좌표 변환 라이브러리가 필요합니다');proj4.defs(crs,`+proj=tmerc +lat_0=38 +lon_0=${projDefs[crs]} +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs`);[x,y]=proj4(crs,'EPSG:4326',[x,y])}if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>180||Math.abs(y)>90)throw Error('좌표 변환 실패: 좌표계와 X/Y 순서를 확인하세요');return ol.proj.fromLonLat([x,y])}
+function parseDXF(text,crs,order){if(text.length>24e6)throw Error('휴대폰 직접 불러오기는 24MB 이하 DXF를 권장합니다. 대용량은 PC에서 GeoJSON으로 변환해 등록하세요.');const raw=text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/),pairs=[];for(let i=0;i+1<raw.length;i+=2){const k=Number(raw[i].trim());if(Number.isFinite(k))pairs.push([k,raw[i+1].trim()])}const features=[],names=new Set();let section='',entity=null,poly=null,vertex=null;
+function val(e,k,def=''){return e?.find(p=>p[0]===k)?.[1]??def}
+function nums(e,k){return e.filter(p=>p[0]===k).map(p=>Number(p[1]))}
+function addGeom(type,coords,e,label){try{const g=type==='Point'?new ol.geom.Point(coords):type==='LineString'?new ol.geom.LineString(coords):new ol.geom.Polygon([coords]);const lname=val(e,8,'0'),f=new ol.Feature(g);f.setProperties({cadLayer:lname,cadColor:'#1474c5',label:label||''});features.push(f);names.add(lname)}catch{}}
+function xy(x,y){return toMap(Number(x),Number(y),crs,order)}
+function flushEntity(){if(!entity)return;const e=entity.data,t=entity.type;try{if(t==='POINT'||t==='TEXT'||t==='MTEXT'||t==='INSERT'){const label=t==='TEXT'?val(e,1):t==='MTEXT'?e.filter(p=>p[0]===1||p[0]===3).map(p=>p[1]).join(''):t==='INSERT'?val(e,2):'';addGeom('Point',xy(val(e,10),val(e,20)),e,label)}else if(t==='LINE'){addGeom('LineString',[xy(val(e,10),val(e,20)),xy(val(e,11),val(e,21))],e)}else if(t==='LWPOLYLINE'){const xs=nums(e,10),ys=nums(e,20),coords=xs.map((x,i)=>xy(x,ys[i]));if(coords.length>=2){if(Number(val(e,70,'0'))&1)coords.push(coords[0]);addGeom('LineString',coords,e)}}else if(t==='CIRCLE'||t==='ARC'){const cx=Number(val(e,10)),cy=Number(val(e,20)),r=Number(val(e,40));if(r>0){let a=t==='ARC'?Number(val(e,50))*Math.PI/180:0,b=t==='ARC'?Number(val(e,51))*Math.PI/180:Math.PI*2;if(b<a)b+=Math.PI*2;const n=Math.max(16,Math.min(128,Math.ceil((b-a)*r/2)));const coords=[];for(let i=0;i<=n;i++){const theta=a+(b-a)*i/n;coords.push(xy(cx+r*Math.cos(theta),cy+r*Math.sin(theta)))}addGeom('LineString',coords,e)}}}catch{}entity=null}
+function flushVertex(){if(!vertex||!poly)return;const x=val(vertex,10),y=val(vertex,20);if(x!==''&&y!=='')try{poly.coords.push(xy(x,y))}catch{}vertex=null}
+function flushPoly(){flushVertex();if(poly?.coords.length>=2){if(poly.closed)poly.coords.push(poly.coords[0]);addGeom('LineString',poly.coords,poly.data)}poly=null}
+for(let i=0;i<pairs.length;i++){const [k,v]=pairs[i];if(k===0){if(v==='SECTION'){flushEntity();flushPoly();section='';continue}if(v==='ENDSEC'){flushEntity();flushPoly();section='';continue}if(v==='EOF')break;if(v==='POLYLINE'&&section==='ENTITIES'){flushEntity();flushPoly();poly={data:[],coords:[],closed:false};entity={type:'POLYLINE',data:poly.data};continue}if(v==='VERTEX'&&poly){flushEntity();flushVertex();vertex=[];continue}if(v==='SEQEND'&&poly){flushEntity();flushPoly();continue}flushEntity();if(section==='ENTITIES'&&['POINT','TEXT','MTEXT','INSERT','LINE','LWPOLYLINE','CIRCLE','ARC'].includes(v))entity={type:v,data:[]};continue}if(k===2&&section===''&&v==='ENTITIES'){section='ENTITIES';continue}if(poly&&vertex){vertex.push([k,v]);continue}if(entity){entity.data.push([k,v]);if(entity.type==='POLYLINE'&&k===70)poly.closed=(Number(v)&1)!==0}}
+flushEntity();flushPoly();return {features,layers:[...names]}}
+function add(name,features,readonly){if(!features.length)throw Error('표시 가능한 도면 객체가 없습니다. DXF 형식이나 좌표계를 확인하세요.');const id=++serial;for(const f of features){f.set('v23id',id);src.addFeature(f)}const entry={id,name,readonly,features,visible:true,opacity:100,hiddenLayers:new Set()};entries.push(entry);render();const extent=ol.extent.createEmpty();for(const f of features)ol.extent.extend(extent,f.getGeometry().getExtent());if(ol.extent.isEmpty(extent))return;const c=ol.extent.getCenter(extent);if(Math.abs(c[0])>20037508||Math.abs(c[1])>20037508)throw Error('지도 범위를 벗어났습니다. 좌표계 확인 필요');map.getView().fit(extent,{padding:[65,65,65,65],maxZoom:19,duration:250});msg(`${name}: ${features.length}개 객체 표시`)}
+function render(){const target=$('v23-list');target.replaceChildren();for(const e of entries){const block=document.createElement('div');block.style='border:1px solid #ddd;border-radius:6px;margin:5px 0;padding:6px';const title=document.createElement('div');title.textContent=(e.readonly?'🌐 ':'📁 ')+e.name+' ('+e.features.length+'개)';block.append(title);const check=document.createElement('input');check.type='checkbox';check.checked=e.visible;check.onchange=()=>{e.visible=check.checked;apply(e)};const lab=document.createElement('label');lab.append(check,document.createTextNode(' 표시'));block.append(lab);const alpha=document.createElement('input');alpha.type='range';alpha.min=0;alpha.max=100;alpha.value=e.opacity;alpha.oninput=()=>{e.opacity=Number(alpha.value);apply(e)};block.append(document.createTextNode(' 투명도 '),alpha);const layers=[...new Set(e.features.map(f=>f.get('cadLayer')))].sort();if(layers.length>1){const det=document.createElement('details');const sum=document.createElement('summary');sum.textContent='도면층 '+layers.length+'개';det.append(sum);for(const lname of layers){const l=document.createElement('label');l.style='display:block';const c=document.createElement('input');c.type='checkbox';c.checked=true;c.onchange=()=>{c.checked?e.hiddenLayers.delete(lname):e.hiddenLayers.add(lname);apply(e)};l.append(c,document.createTextNode(lname));det.append(l)}block.append(det)}const del=document.createElement('button');del.textContent=e.readonly?'화면에서 닫기':'개인 도면 지우기';del.onclick=()=>{for(const f of e.features)src.removeFeature(f);entries.splice(entries.indexOf(e),1);render()};block.append(del);target.append(block)}}
+function apply(e){for(const f of e.features){const visible=e.visible&&!e.hiddenLayers.has(f.get('cadLayer'));f.setStyle(visible?new ol.style.Style({stroke:new ol.style.Stroke({color:`rgba(20,116,197,${e.opacity/100})`,width:2}),image:new ol.style.Circle({radius:4,fill:new ol.style.Fill({color:`rgba(20,116,197,${e.opacity/100})`})}),text:f.get('label')?new ol.style.Text({text:String(f.get('label')),font:'12px sans-serif',fill:new ol.style.Fill({color:`rgba(20,40,40,${e.opacity/100})`}),stroke:new ol.style.Stroke({color:`rgba(255,255,255,${e.opacity/100})`,width:3})}):undefined}):new ol.style.Style({}))}}
+$('v23-file').onchange=async ev=>{const f=ev.target.files?.[0];if(!f)return;msg('파일 읽는 중...');try{let features;if(/\.dxf$/i.test(f.name)){const r=parseDXF(await f.text(),$('v23-crs').value,$('v23-order').value);features=r.features}else if(/\.(geojson|json)$/i.test(f.name)){features=new ol.format.GeoJSON().readFeatures(await f.text(),{featureProjection:'EPSG:3857'});for(const x of features){x.set('cadLayer',x.get('layer')||'GEOJSON');x.set('label',x.get('name')||x.get('number')||'')}}else throw Error('DXF 또는 GeoJSON 파일만 지원합니다');add(f.name,features,false)}catch(e){msg('오류: '+e.message)}ev.target.value=''};
+$('v23-loadurl').onclick=async()=>{const url=$('v23-url').value.trim();if(!/^https:\/\//i.test(url)){msg('HTTPS GeoJSON 주소를 입력하세요');return}msg('공통 도면 읽는 중...');try{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);const text=await r.text();if(text.length>25e6)throw Error('공통 도면이 너무 큽니다. 파일을 분할하세요.');const features=new ol.format.GeoJSON().readFeatures(text,{featureProjection:'EPSG:3857'});for(const f of features){f.set('cadLayer',f.get('layer')||'SHARED');f.set('label',f.get('name')||f.get('number')||'')}add(url.split('/').pop(),features,true)}catch(e){msg('공통 도면 불러오기 실패: '+e.message+' (CORS 및 주소 확인)')}};
+})();</script></body></html>
