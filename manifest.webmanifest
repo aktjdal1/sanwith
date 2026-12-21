@@ -1,8 +1,8 @@
 {
   "name": "산과함께",
   "short_name": "산과함께",
-  "description": "산림설계 현장 지도 V1.9.39.8",
-  "start_url": "./index.html?v=1939.8",
+  "description": "산림설계 현장 지도 V1.9.40",
+  "start_url": "./index.html?v=1940",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
