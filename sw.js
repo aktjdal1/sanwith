@@ -1,10 +1,24 @@
-const CACHE='sanwith-shell-v1963';
-const ASSETS=['./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('sanwith-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const CACHE='sanwith-shell-v1964',HOME=new URL('./',self.registration.scope).href;
+const libs=['ol@10.6.1/ol.css','ol@10.6.1/dist/ol.js','proj4@2.15.0/dist/proj4.js','polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js'].map(x=>'https://cdn.jsdelivr.net/npm/'+x);
+async function latest(){
+ const c=await caches.open(CACHE);
+ try{
+  const r=await fetch(HOME,{cache:'no-store'});
+  if(!r.ok||r.redirected||!(await r.clone().text()).includes('산과함께 V'))throw Error('invalid page');
+  await c.put(HOME,r.clone()).catch(()=>{});return r;
+ }catch(err){
+  const old=await c.match(HOME);if(old)return old;throw err;
+ }
+}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE);
+ await Promise.all(libs.concat(['./manifest.webmanifest','./icon-192.png','./icon-512.png']).map(url=>c.add(url).catch(()=>{})));
+ await latest();await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
-const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
-if(e.request.mode==='navigate'||u.pathname.endsWith('/index.html')){e.respondWith(fetch(new Request(e.request,{cache:'no-store'})));return;}
-if(u.pathname.endsWith('/sw.js'))return;
-e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
+ const req=e.request;if(req.method!=='GET')return;
+ if(req.mode==='navigate'&&(req.url===HOME||req.url===HOME+'index.html'))e.respondWith(latest());
+ else if(libs.includes(req.url))e.respondWith(caches.open(CACHE).then(async c=>(await c.match(req.url))||fetch(req)));
+ else if(req.url.startsWith(HOME)&&!req.url.startsWith(HOME+'sw.js'))e.respondWith(fetch(req).catch(()=>caches.match(req)));
 });
