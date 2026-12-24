@@ -1,4 +1,4 @@
-const CACHE='sanwith-shell-v1968',HOME=new URL('./',self.registration.scope).href;
+const CACHE='sanwith-shell-v1969',HOME=new URL('./',self.registration.scope).href;
 const libs=['ol@10.6.1/ol.css','ol@10.6.1/dist/ol.js','proj4@2.15.0/dist/proj4.js','polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js'].map(x=>'https://cdn.jsdelivr.net/npm/'+x);
 async function latest(){
  const c=await caches.open(CACHE);
